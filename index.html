@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI DOCX Signer</title>
+  <style>
+    body { font-family: sans-serif; margin: 2em; }
+    input, textarea, button { margin: 0.5em 0; width: 100%; }
+    #status { margin-top: 1em; color: green; }
+  </style>
+</head>
+<body>
+  <h2>AI DOCX Signer App</h2>
+  <input type="file" id="docxFile" accept=".docx" />
+  <textarea id="signature" rows="2" placeholder="Enter your signature..."></textarea>
+  <textarea id="aiPrompt" rows="3" placeholder="Optional: Describe how to sign (e.g., 'Sign as CEO with today’s date')"></textarea>
+  <button onclick="signDocx()">Sign Document</button>
+  <div id="status"></div>
+
+  <script>
+    async function signDocx() {
+      const fileInput = document.getElementById('docxFile');
+      const signature = document.getElementById('signature').value.trim();
+      const prompt = document.getElementById('aiPrompt').value.trim();
+      const status = document.getElementById('status');
+
+      if (!fileInput.files[0] || !signature) {
+        status.textContent = 'Please upload a DOCX file and enter a signature.';
+        return;
+      }
+
+      status.textContent = 'Processing...';
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('signature', signature);
+      formData.append('prompt', prompt);
+
+      // Replace with your backend endpoint that uses AI to sign DOCX
+      const response = await fetch('https://your-backend.com/sign-docx', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'signed.docx';
+        a.click();
+        status.textContent = 'Signed document ready for download.';
+      } else {
+        status.textContent = 'Error signing document.';
+      }
+    }
+  </script>
+</body>
+</html>
